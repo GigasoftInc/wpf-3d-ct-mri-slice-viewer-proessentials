@@ -1,0 +1,101 @@
+<Window x:Class="HeadScanWpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pe="clr-namespace:Gigasoft.ProEssentials;assembly=Gigasoft.ProEssentialsWpf"
+        Title="3D CT - MRI Medical Image Viewer - ProEssentials v11" Width="1500" Height="950" MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterScreen" Background="#FF101418" Foreground="White" UseLayoutRounding="True">
+
+    <Window.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style TargetType="RadioButton">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Margin" Value="0,3" />
+        </Style>
+        <Style x:Key="Heading" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FF9FB4C4" />
+            <Setter Property="Margin" Value="0,16,0,4" />
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="180" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="0.45*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.RowSpan="2" Margin="14,6,10,12" LastChildFill="False">
+            <StackPanel DockPanel.Dock="Top">
+                <TextBlock Text="Surface" Style="{StaticResource Heading}" />
+                <RadioButton x:Name="SkinButton" Content="Skin" GroupName="Surface" IsChecked="True" Checked="Surface_Checked" />
+                <RadioButton x:Name="SkullButton" Content="Skull" GroupName="Surface" Checked="Surface_Checked" />
+
+                <TextBlock Text="Slices" Style="{StaticResource Heading}" />
+                <RadioButton x:Name="CtButton" Content="CT" GroupName="Source" Checked="Source_Checked" />
+                <RadioButton x:Name="MriButton" Content="MRI" GroupName="Source" Checked="Source_Checked" />
+                <RadioButton x:Name="PhotoButton" Content="Tissue photos" GroupName="Source" IsChecked="True" Checked="Source_Checked" />
+
+                <StackPanel x:Name="ValuePanel">
+                    <TextBlock Text="Palette" Style="{StaticResource Heading}" />
+                    <ComboBox x:Name="PaletteBox" SelectedIndex="0" SelectionChanged="Palette_SelectionChanged">
+                        <ComboBoxItem Content="Grey" />
+                        <ComboBoxItem Content="Bone" />
+                        <ComboBoxItem Content="Hot" />
+                    </ComboBox>
+                    <TextBlock Text="Window level" Style="{StaticResource Heading}" />
+                    <Slider x:Name="LevelSlider" ValueChanged="Window_ValueChanged" />
+                    <TextBlock Text="Window width" Style="{StaticResource Heading}" />
+                    <Slider x:Name="WidthSlider" ValueChanged="Window_ValueChanged" />
+                    <TextBlock x:Name="ValueNote" TextWrapping="Wrap" FontSize="11" Foreground="#FF9FB4C4" Margin="0,6,0,0" Height="62" />
+                </StackPanel>
+
+                <Button x:Name="ResetButton" Content="Reset view" Margin="0,12,0,0" Padding="6" Click="Reset_Click" />
+                <Button x:Name="HelpButton" Content="Help ?" Margin="0,8,0,0" Padding="6" Click="Help_Click" />
+            </StackPanel>
+            <TextBlock DockPanel.Dock="Bottom" TextWrapping="Wrap" FontSize="11" Foreground="#FF9FB4C4"
+                       Text="Courtesy of the U.S. National Library of Medicine. Not for diagnostic use." />
+        </DockPanel>
+
+        <pe:Pe3doWpf x:Name="HeadChart" Grid.Column="1" Loaded="Chart_Loaded" />
+
+        <Grid Grid.Column="2" Margin="4,0,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <pe:PesgoWpf x:Name="AxialChart" Loaded="Chart_Loaded" PreviewMouseWheel="Slice_MouseWheel" />
+            <pe:PesgoWpf x:Name="CoronalChart" Grid.Row="1" Margin="0,4,0,0" Loaded="Chart_Loaded" PreviewMouseWheel="Slice_MouseWheel" />
+            <pe:PesgoWpf x:Name="SagittalChart" Grid.Row="2" Margin="0,4,0,0" Loaded="Chart_Loaded" PreviewMouseWheel="Slice_MouseWheel" />
+        </Grid>
+
+        <Grid Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="4,8,12,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="80" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="70" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="26" />
+                <RowDefinition Height="26" />
+                <RowDefinition Height="26" />
+            </Grid.RowDefinitions>
+            <TextBlock Text="Axial" Foreground="#FF40E070" />
+            <ScrollBar x:Name="AxialBar" Grid.Column="1" Orientation="Horizontal" SmallChange="1" LargeChange="10" Margin="0,4" ValueChanged="AxialBar_ValueChanged" />
+            <TextBlock x:Name="AxialText" Grid.Column="2" HorizontalAlignment="Right" />
+            <TextBlock Grid.Row="1" Text="Coronal" Foreground="#FF50B0FF" />
+            <ScrollBar x:Name="CoronalBar" Grid.Row="1" Grid.Column="1" Orientation="Horizontal" SmallChange="1" LargeChange="10" Margin="0,4" ValueChanged="SideBar_ValueChanged" />
+            <TextBlock x:Name="CoronalText" Grid.Row="1" Grid.Column="2" HorizontalAlignment="Right" />
+            <TextBlock Grid.Row="2" Text="Sagittal" Foreground="#FFFFC040" />
+            <ScrollBar x:Name="SagittalBar" Grid.Row="2" Grid.Column="1" Orientation="Horizontal" SmallChange="1" LargeChange="10" Margin="0,4" ValueChanged="SideBar_ValueChanged" />
+            <TextBlock x:Name="SagittalText" Grid.Row="2" Grid.Column="2" HorizontalAlignment="Right" />
+        </Grid>
+    </Grid>
+</Window>
